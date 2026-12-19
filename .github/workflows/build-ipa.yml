@@ -1,1 +1,35 @@
+name: Build unsigned IPA
 
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Archive app (unsigned)
+        run: |
+          xcodebuild archive \
+            -project MyApp.xcodeproj \
+            -scheme MyApp \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/MyApp.xcarchive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p build/Payload
+          cp -r build/MyApp.xcarchive/Products/Applications/*.app build/Payload/
+          cd build && zip -r MyApp-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyApp-unsigned-ipa
+          path: build/MyApp-unsigned.ipa
