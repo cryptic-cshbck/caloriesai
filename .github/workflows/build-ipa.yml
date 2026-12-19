@@ -13,11 +13,11 @@ jobs:
       - name: Archive app (unsigned)
         run: |
           xcodebuild archive \
-            -project MyApp.xcodeproj \
-            -scheme MyApp \
+            -project ".github/workflows/AIKalorii/AIKalorii.xcodeproj" \
+            -scheme "AIKalorii" \
             -configuration Release \
             -destination "generic/platform=iOS" \
-            -archivePath build/MyApp.xcarchive \
+            -archivePath build/AIKalorii.xcarchive \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
@@ -25,11 +25,11 @@ jobs:
       - name: Package IPA
         run: |
           mkdir -p build/Payload
-          cp -r build/MyApp.xcarchive/Products/Applications/*.app build/Payload/
-          cd build && zip -r MyApp-unsigned.ipa Payload
+          cp -r build/AIKalorii.xcarchive/Products/Applications/*.app build/Payload/
+          cd build && zip -r AIKalorii-unsigned.ipa Payload
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MyApp-unsigned-ipa
-          path: build/MyApp-unsigned.ipa
+          name: AIKalorii-unsigned-ipa
+          path: build/AIKalorii-unsigned.ipa
